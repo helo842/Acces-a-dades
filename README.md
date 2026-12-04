@@ -10,27 +10,38 @@ Aquesta carpeta conté els exercicis de l'assignatura d'**Accés a Dades** del c
 4. [Exercici 3: Gestió de videojocs amb serialització](#exercici-3-gestio-de-videojocs-amb-serialitzacio)
 5. [Exercici 4: Generació i lectura d'un XML](#exercici-4-generacio-i-lectura-dun-xml)
 6. [Execució dels exercicis](#execucio-dels-exercicis)
+7. [RA2: Botiga Online amb JDBC](#ra2-botiga-online-amb-jdbc)
 
 ## Estructura dels exercicis
 
 ```text
 .
 ├── README.md
-└── RA1/
-    ├── Pt1/
-    │   ├── Pt1.java
-    │   └── text.txt
-    ├── Pt2/
-    │   ├── Pt2.java
-    │   ├── entrada.txt
-    │   ├── xifrat.txt
-    │   └── desxifrat.txt
-    ├── Pt3/
-    │   ├── Pt3.java
-    │   └── videojocs.dat
-    └── Pt4/
-        ├── Pt4.java
-        └── zoo.xml
+├── RA1/
+│   ├── Pt1/
+│   │   ├── Pt1.java
+│   │   └── text.txt
+│   ├── Pt2/
+│   │   ├── Pt2.java
+│   │   ├── entrada.txt
+│   │   ├── xifrat.txt
+│   │   └── desxifrat.txt
+│   ├── Pt3/
+│   │   ├── Pt3.java
+│   │   └── videojocs.dat
+│   └── Pt4/
+│       ├── Pt4.java
+│       └── zoo.xml
+└── RA2/
+    └── botiga-online/
+        ├── README.md
+        ├── lib/mysql-connector-j-9.1.0.jar
+        ├── sql/schema.sql
+        └── src/
+            ├── App.java
+            ├── util/Connexio.java
+            ├── model/   (Client, Producte, Comanda, LiniaComanda, Descompte)
+            └── dao/     (ClientDAO, ProducteDAO, DescompteDAO, ComandaDAO, ConsultesDAO)
 ```
 
 ## Exercici 1: Lectura i anàlisi
@@ -206,3 +217,34 @@ java -cp .build Pt4
 ```bash
 rm -rf .build
 ```
+
+## RA2: Botiga Online amb JDBC
+
+El projecte està a `RA2/botiga-online/` i té el seu propi [README](RA2/botiga-online/README.md) amb totes les instruccions.
+
+És una aplicació de consola que gestiona una botiga online sobre una base de dades **MySQL** utilitzant **JDBC** i el patró **DAO**.
+
+### Què fa
+
+- **CRUD complet** de productes, clients i descomptes amb `PreparedStatement`.
+- **Creació de comandes amb transacció**: comprova i decrementa l'estoc, insereix la comanda i les línies i calcula el total. Si alguna cosa falla es fa `rollback()`.
+- **Descomptes amb savepoint**: després d'inserir les línies es crea un `Savepoint`. Si els descomptes no es poden aplicar es fa `rollback(savepoint)` i la comanda es guarda sense descompte.
+- **Consultes amb JOIN**: comandes d'un client amb les línies i els productes, i el total final de cada comanda amb els descomptes.
+
+### Organització
+
+- `util/Connexio.java`: obre la connexió amb `DriverManager.getConnection()`.
+- `model/`: classes POJO amb atributs privats, constructors, getters i setters.
+- `dao/`: tot el codi SQL, separat de la resta de l'aplicació.
+- `App.java`: menú per provar totes les funcionalitats.
+
+### Execució
+
+```bash
+cd RA2/botiga-online
+mysql -u root -p < sql/schema.sql
+javac -encoding UTF-8 -d bin $(find src -name "*.java")
+java -cp "bin:lib/mysql-connector-j-9.1.0.jar" App
+```
+
+Les credencials de la base de dades es poden indicar amb les variables d'entorn `BOTIGA_USER` i `BOTIGA_PASSWORD`.
