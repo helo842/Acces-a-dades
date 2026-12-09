@@ -11,6 +11,7 @@ Aquesta carpeta conté els exercicis de l'assignatura d'**Accés a Dades** del c
 5. [Exercici 4: Generació i lectura d'un XML](#exercici-4-generacio-i-lectura-dun-xml)
 6. [Execució dels exercicis](#execucio-dels-exercicis)
 7. [RA2: Botiga Online amb JDBC](#ra2-botiga-online-amb-jdbc)
+8. [RA2: Botiga Online amb SQLite](#ra2-botiga-online-amb-sqlite)
 
 ## Estructura dels exercicis
 
@@ -33,15 +34,21 @@ Aquesta carpeta conté els exercicis de l'assignatura d'**Accés a Dades** del c
 │       ├── Pt4.java
 │       └── zoo.xml
 └── RA2/
-    └── botiga-online/
+    ├── botiga-online/
+    │   ├── README.md
+    │   ├── lib/mysql-connector-j-9.1.0.jar
+    │   ├── sql/schema.sql
+    │   └── src/
+    │       ├── App.java
+    │       ├── util/Connexio.java
+    │       ├── model/   (Client, Producte, Comanda, LiniaComanda, Descompte)
+    │       └── dao/     (ClientDAO, ProducteDAO, DescompteDAO, ComandaDAO, ConsultesDAO)
+    └── botiga-sqlite/
         ├── README.md
-        ├── lib/mysql-connector-j-9.1.0.jar
+        ├── executar.sh
+        ├── lib/sqlite-jdbc.jar
         ├── sql/schema.sql
-        └── src/
-            ├── App.java
-            ├── util/Connexio.java
-            ├── model/   (Client, Producte, Comanda, LiniaComanda, Descompte)
-            └── dao/     (ClientDAO, ProducteDAO, DescompteDAO, ComandaDAO, ConsultesDAO)
+        └── src/     (mateixa estructura que botiga-online)
 ```
 
 ## Exercici 1: Lectura i anàlisi
@@ -248,3 +255,24 @@ java -cp "bin:lib/mysql-connector-j-9.1.0.jar" App
 ```
 
 Les credencials de la base de dades es poden indicar amb les variables d'entorn `BOTIGA_USER` i `BOTIGA_PASSWORD`.
+
+## RA2: Botiga Online amb SQLite
+
+El projecte està a `RA2/botiga-sqlite/` i té el seu propi [README](RA2/botiga-sqlite/README.md) amb totes les instruccions.
+
+És la mateixa botiga online, però sobre una base de dades **SQLite**. No cal cap servidor: la base de dades és el fitxer `botiga.db`, que es crea automàticament el primer cop que s'executa el programa a partir de `sql/schema.sql`.
+
+### Canvis respecte a la versió MySQL
+
+- La connexió és `jdbc:sqlite:botiga.db?foreign_keys=on`, sense usuari ni contrasenya. Cal `foreign_keys=on` perquè SQLite comprovi les claus foranes.
+- A l'script SQL: `INTEGER PRIMARY KEY AUTOINCREMENT` en lloc d'`AUTO_INCREMENT` i un `CHECK` en lloc de l'`ENUM`.
+- SQLite no té `SELECT ... FOR UPDATE`, així que la comprovació d'estoc és un `SELECT` normal.
+- Els errors es reconeixen pel missatge (`FOREIGN KEY`, `UNIQUE`, `CHECK`) perquè SQLite fa servir el mateix codi per a totes les restriccions.
+- Al menú hi ha l'opció **7** per reiniciar la base de dades amb les dades de prova.
+
+### Execució
+
+```bash
+cd RA2/botiga-sqlite
+./executar.sh
+```
